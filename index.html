@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>SAC / ISRO — Project Bharati | Rip Current Awareness Kiosk</title>
   <style>
     /* =====================================================================
-       100% OFFLINE-READY DESIGN SYSTEM & RESPONSIVE 16:9 KIOSK LAYOUT
+       100% OFFLINE-READY DESIGN SYSTEM & ADAPTIVE MULTI-DEVICE LAYOUT
+       (Scales 16:9 on Exhibition TVs/Desktops + Reflows Fluently on Mobile)
     ====================================================================== */
     :root {
       --bg-primary: #060d18;
@@ -88,7 +89,7 @@
       color: #f1f5f9;
     }
 
-    /* Responsive 16:9 Aspect Ratio Viewport Frame & Preserved Vertical Proportions */
+    /* Desktop / Exhibition TV 16:9 Aspect Ratio Viewport Frame */
     .kiosk-viewport-frame {
       position: fixed;
       inset: 0;
@@ -114,6 +115,166 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
       border: 1px solid rgba(71, 85, 105, 0.45);
       border-radius: 6px;
+    }
+
+    /* =====================================================================
+       ADAPTIVE MOBILE & COMPACT VIEWPORT MODE (< 900px width or portrait)
+       Automatically switches from fixed 16:9 stage to native responsive flow
+    ====================================================================== */
+    html.mobile-adaptive-mode,
+    body.mobile-adaptive-mode {
+      overflow-x: hidden;
+      overflow-y: auto;
+      width: 100%;
+      height: auto;
+      min-height: 100vh;
+      background: var(--bg-primary);
+    }
+    body.mobile-adaptive-mode .kiosk-viewport-frame {
+      position: static;
+      width: 100%;
+      height: auto;
+      min-height: 100vh;
+      display: block;
+      overflow: visible;
+      background: var(--bg-primary);
+    }
+    body.mobile-adaptive-mode .kiosk-stage-16x9 {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 100vh;
+      aspect-ratio: auto !important;
+      transform: none !important;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+    body.mobile-adaptive-mode #publicKioskWrapper,
+    body.mobile-adaptive-mode #adminPortalScreen {
+      height: auto !important;
+      min-height: 100vh;
+      overflow: visible !important;
+    }
+    body.mobile-adaptive-mode header {
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    body.mobile-adaptive-mode header nav {
+      order: 3;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    body.mobile-adaptive-mode header nav .nav-step-btn {
+      padding: 7px 4px;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.mobile-adaptive-mode #visitorLangSelect {
+      width: 124px !important;
+      font-size: 11.5px;
+    }
+    body.mobile-adaptive-mode main {
+      padding: 12px 14px 28px 14px !important;
+      overflow: visible !important;
+      height: auto !important;
+    }
+    body.mobile-adaptive-mode section {
+      height: auto !important;
+      overflow: visible !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+    }
+    body.mobile-adaptive-mode section.hidden {
+      display: none !important;
+    }
+    body.mobile-adaptive-mode #quizQuestionView {
+      display: flex !important;
+      flex-direction: column !important;
+      height: auto !important;
+      overflow: visible !important;
+      gap: 14px !important;
+    }
+    body.mobile-adaptive-mode #quizQuestionView.hidden,
+    body.mobile-adaptive-mode #quizReviewView.hidden {
+      display: none !important;
+    }
+    body.mobile-adaptive-mode #quizReviewView {
+      height: auto !important;
+      overflow: visible !important;
+    }
+    body.mobile-adaptive-mode #stage-1 > div:first-child {
+      min-height: 250px;
+    }
+    body.mobile-adaptive-mode #stage-2 > div:first-child {
+      min-height: 360px;
+    }
+    body.mobile-adaptive-mode #satCategoryTabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    body.mobile-adaptive-mode #satTapInstruction {
+      font-size: 11px;
+      padding: 6px 9px;
+      max-width: 78%;
+    }
+    body.mobile-adaptive-mode #stage-3 > div:first-child {
+      min-height: 330px;
+    }
+    body.mobile-adaptive-mode #stage-3 .flex.items-center.justify-between.mb-2 {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    body.mobile-adaptive-mode #stage-4 #quizVisualCanvas {
+      min-height: 170px;
+    }
+    body.mobile-adaptive-mode #stage-5 > div:first-child {
+      padding: 12px;
+    }
+    body.mobile-adaptive-mode #badgePreviewCanvas {
+      width: 100% !important;
+      max-width: 380px !important;
+      height: auto !important;
+    }
+    body.mobile-adaptive-mode .stage-modal {
+      position: fixed;
+      inset: 0;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    body.mobile-adaptive-mode #kioskToast {
+      position: fixed;
+      bottom: 16px;
+      max-width: 92vw;
+      text-align: center;
+    }
+    /* Adaptive Admin Portal on Compact Screens */
+    body.mobile-adaptive-mode #adminPortalScreen > div:first-child {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    body.mobile-adaptive-mode #adminPortalScreen > div:nth-child(2) {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: visible !important;
+      height: auto !important;
+    }
+    body.mobile-adaptive-mode #adminCategoryTabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    body.mobile-adaptive-mode #adminPortalScreen .grid-cols-12 {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: visible !important;
+    }
+    body.mobile-adaptive-mode #adminCalibrateCanvas {
+      min-height: 240px;
     }
 
     .kiosk-scroll-area {
@@ -187,6 +348,7 @@
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .col-span-2 { grid-column: span 2 / span 2; }
@@ -200,33 +362,52 @@
     .gap-1 { gap: 4px; }
     .gap-1\.5 { gap: 6px; }
     .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
     .gap-3 { gap: 12px; }
     .gap-4 { gap: 16px; }
     .gap-5 { gap: 20px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
     .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
     .space-y-3 > * + * { margin-top: 12px; }
     .space-y-4 > * + * { margin-top: 16px; }
     .p-1 { padding: 4px; }
     .p-2 { padding: 8px; }
     .p-2\.5 { padding: 10px; }
     .p-3 { padding: 12px; }
+    .p-3\.5 { padding: 14px; }
     .p-4 { padding: 16px; }
     .p-5 { padding: 20px; }
+    .px-1 { padding-left: 4px; padding-right: 4px; }
     .px-2 { padding-left: 8px; padding-right: 8px; }
     .px-2\.5 { padding-left: 10px; padding-right: 10px; }
     .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
     .px-4 { padding-left: 16px; padding-right: 16px; }
     .px-5 { padding-left: 20px; padding-right: 20px; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
     .py-1 { padding-top: 4px; padding-bottom: 4px; }
     .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
     .py-2 { padding-top: 8px; padding-bottom: 8px; }
     .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
     .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .pt-1 { padding-top: 4px; }
+    .pt-2 { padding-top: 8px; }
+    .pt-3 { padding-top: 12px; }
+    .pb-3 { padding-bottom: 12px; }
+    .mt-0\.5 { margin-top: 2px; }
     .mt-1 { margin-top: 4px; }
+    .mt-1\.5 { margin-top: 6px; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-0\.5 { margin-bottom: 2px; }
     .mb-1 { margin-bottom: 4px; }
+    .mb-1\.5 { margin-bottom: 6px; }
     .mb-2 { margin-bottom: 8px; }
+    .mb-2\.5 { margin-bottom: 10px; }
+    .my-3 { margin-top: 12px; margin-bottom: 12px; }
     .mx-auto { margin-left: auto; margin-right: auto; }
 
     /* Typography */
@@ -570,7 +751,7 @@
             <div class="font-mono-tech text-[10px] tracking-widest uppercase accent-text">SAC / ISRO • PROJECT BHARATI</div>
             <h1 class="text-xl font-bold text-white">Kiosk Initialization &amp; Operator Configuration</h1>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="saveAdminConfiguration(true)" class="btn-success px-3 py-2 rounded-lg text-xs font-bold">
               Save Configuration &amp; Imagery
             </button>
@@ -633,7 +814,7 @@
 
           <!-- Right Column: Background Satellite & Beach Imagery Setup -->
           <div class="col-span-8 h-full flex flex-col surface-card rounded-xl p-3 overflow-hidden">
-            <div class="flex items-center justify-between mb-2 shrink-0">
+            <div class="flex items-center justify-between mb-2 shrink-0 flex-wrap gap-1">
               <div class="font-mono-tech text-[10px] uppercase tracking-wider accent-text">4. Background Satellite &amp; Beach Imagery Setup (IndexedDB)</div>
               <span class="text-[11px] text-slate-400">Hidden from public visitors once approved</span>
             </div>
@@ -642,7 +823,7 @@
             <div id="adminCategoryTabs" class="grid grid-cols-6 gap-1.5 mb-2 shrink-0"></div>
 
             <!-- Image List & Upload Bar -->
-            <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+            <div class="flex items-center justify-between gap-2 mb-2 shrink-0 flex-wrap">
               <div id="adminImageListPills" class="flex items-center gap-1.5 flex-wrap"></div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <input id="adminFileUploadInput" type="file" accept="image/*" multiple class="hidden" onchange="handleAdminImageUpload(event)" />
@@ -770,7 +951,7 @@
             <!-- Left Visual Showcase -->
             <div class="col-span-6 h-full relative rounded-2xl overflow-hidden border surface-card flex flex-col justify-between">
               <canvas id="attractOceanCanvas" class="absolute inset-0 w-full h-full"></canvas>
-              <div class="relative p-5 flex items-center justify-between">
+              <div class="relative p-5 flex items-center justify-between flex-wrap gap-1.5">
                 <span class="font-mono-tech text-[11px] px-3 py-1 rounded-full" style="background:rgba(6,13,24,0.75);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;">
                   COASTAL HAZARDS OUTREACH
                 </span>
@@ -853,7 +1034,7 @@
               </div>
 
               <!-- Quick Language Strip -->
-              <div class="pt-3 border-t">
+              <div class="pt-3 border-t mt-3">
                 <div id="uiQuickLangLabel" class="font-mono-tech text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Select Language / भाषा चुनें</div>
                 <div id="stage1LangPills" class="flex flex-wrap gap-1.5"></div>
               </div>
@@ -866,33 +1047,33 @@
           <section id="stage-2" class="hidden h-full w-full grid grid-cols-12 gap-4 overflow-hidden">
             <!-- Left Interactive Satellite / Beach Canvas Panel -->
             <div class="col-span-8 h-full surface-card rounded-2xl p-4 flex flex-col overflow-hidden">
-              <div class="flex items-center justify-between mb-2 shrink-0">
+              <div class="flex items-center justify-between mb-2 shrink-0 gap-2">
                 <div>
                   <div id="uiStep2Tag" class="font-mono-tech text-[10px] uppercase tracking-wider accent-text">STEP 2 OF 5 • PAGE 1 OF 6</div>
                   <h2 id="satSceneHeading" class="text-lg font-bold text-white">Channelized Rip — Sandbar Gap</h2>
                 </div>
-                <span id="satSensorBadge" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-lg surface-panel text-slate-300">CARTOSAT-3</span>
+                <span id="satSensorBadge" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-lg surface-panel text-slate-300 shrink-0">CARTOSAT-3</span>
               </div>
 
               <!-- 6 Separate Category Page Tabs -->
               <div id="satCategoryTabs" class="grid grid-cols-6 gap-1.5 mb-2.5 shrink-0"></div>
 
               <!-- Canvas Container -->
-              <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden border" style="background:#071324;">
+              <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden border" style="background:#071324;min-height:230px;">
                 <canvas id="satelliteCanvas" class="w-full h-full cursor-pointer"></canvas>
 
                 <!-- Top Prompt Overlay -->
-                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none gap-2">
                   <div id="satTapInstruction" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:rgba(5,12,24,0.86);border:1px solid var(--accent);">
                     Tap directly on the rip current (or select Safe Beach)
                   </div>
-                  <div id="satMultiImageBadge" class="hidden px-2.5 py-1 rounded-lg font-mono-tech text-[11px] text-slate-200" style="background:rgba(5,12,24,0.86);">
+                  <div id="satMultiImageBadge" class="hidden px-2.5 py-1 rounded-lg font-mono-tech text-[11px] text-slate-200 shrink-0" style="background:rgba(5,12,24,0.86);">
                     Image 1 / 1
                   </div>
                 </div>
 
                 <!-- Bottom Action Controls Inside Map -->
-                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between">
+                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between flex-wrap gap-1.5">
                   <div class="flex items-center gap-2">
                     <button type="button" id="satSafeBeachBtn" onclick="markSafeBeachTap()" class="btn-success px-3.5 py-1.5 rounded-lg text-xs font-bold">
                       Safe Beach (No Rip)
@@ -939,7 +1120,7 @@
                 </div>
               </div>
 
-              <div class="space-y-2 pt-3 border-t shrink-0">
+              <div class="space-y-2 pt-3 border-t shrink-0 mt-3">
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" id="satPrevPageBtn" onclick="prevSatPage()" class="btn-secondary py-2.5 px-3 rounded-xl text-xs font-bold">
                     ← Prev
@@ -979,11 +1160,11 @@
               </div>
 
               <!-- Simulator Canvas Wrapper -->
-              <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden border" style="background:#051428;">
+              <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden border" style="background:#051428;min-height:240px;">
                 <canvas id="simulatorCanvas" class="w-full h-full cursor-pointer"></canvas>
 
                 <!-- Top HUD Overlays -->
-                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none flex-wrap gap-1.5">
                   <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background:rgba(5,12,24,0.85);border:1px solid rgba(148,163,184,0.25);">
                     <span id="uiLblSafety" class="font-mono-tech text-[10px] text-slate-300">SAFETY / ENERGY:</span>
                     <div style="width:74px;height:7px;background:#1e293b;border-radius:99px;overflow:hidden;">
@@ -1076,7 +1257,7 @@
               </div>
 
               <!-- Stage 3 Bottom Navigation -->
-              <div class="flex items-center gap-2 pt-3 border-t shrink-0">
+              <div class="flex items-center gap-2 pt-3 border-t shrink-0 mt-3">
                 <button type="button" id="uiStep3BackBtn" onclick="navigateToStage(2)" class="btn-secondary py-2.5 px-4 rounded-xl text-xs font-bold">
                   ← Back
                 </button>
@@ -1103,7 +1284,7 @@
                   <h2 id="uiQuizTitle" class="text-lg font-bold text-white">Coastal Safety Assessment</h2>
                 </div>
 
-                <div class="flex-1 min-h-0 my-3 relative rounded-xl overflow-hidden border" style="background:#071324;">
+                <div class="flex-1 min-h-0 my-3 relative rounded-xl overflow-hidden border" style="background:#071324;min-height:160px;">
                   <canvas id="quizVisualCanvas" class="w-full h-full"></canvas>
                 </div>
 
@@ -1118,7 +1299,7 @@
                   <div id="quizOptionsContainer" class="space-y-2.5 mt-3"></div>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 pt-3 border-t shrink-0">
+                <div class="flex items-center justify-between gap-3 pt-3 border-t shrink-0 mt-3">
                   <button type="button" id="quizPrevBtn" onclick="prevQuizQuestion()" class="btn-secondary py-2.5 px-4 rounded-xl text-xs font-bold">
                     ← Previous
                   </button>
@@ -1131,7 +1312,7 @@
 
             <!-- Pre-Badge Answer Review Screen (Last Chance to Edit) -->
             <div id="quizReviewView" class="hidden h-full w-full surface-card rounded-2xl p-5 flex flex-col justify-between overflow-hidden">
-              <div class="flex items-center justify-between pb-3 border-b shrink-0">
+              <div class="flex items-center justify-between pb-3 border-b shrink-0 flex-wrap gap-2">
                 <div>
                   <div id="uiReviewTag" class="font-mono-tech text-[10px] uppercase tracking-wider accent-text">FINAL CHECK BEFORE BADGE GENERATION</div>
                   <h2 id="uiReviewHeading" class="text-xl font-bold text-white">Review Your Answers</h2>
@@ -1141,7 +1322,7 @@
 
               <div id="quizReviewList" class="flex-1 min-h-0 overflow-y-auto kiosk-scroll-area space-y-2.5 py-3"></div>
 
-              <div class="flex items-center justify-between gap-3 pt-3 border-t shrink-0">
+              <div class="flex items-center justify-between gap-3 pt-3 border-t shrink-0 flex-wrap">
                 <button type="button" id="uiReviewBackBtn" onclick="returnToQuizFromReview(4)" class="btn-secondary py-2.5 px-5 rounded-xl text-xs font-bold">
                   ← Back to Questions
                 </button>
@@ -1190,11 +1371,11 @@
                 </div>
 
                 <!-- QR Code Card -->
-                <div class="surface-panel rounded-2xl p-3.5 flex items-center gap-4">
+                <div class="surface-panel rounded-2xl p-3.5 flex items-center gap-4 flex-wrap">
                   <div class="p-2 rounded-xl bg-white shrink-0" style="background:#ffffff;">
                     <canvas id="badgeQrCanvas" width="198" height="198" style="width:124px;height:124px;image-rendering:pixelated;"></canvas>
                   </div>
-                  <div class="space-y-1.5">
+                  <div class="space-y-1.5 flex-1" style="min-width:160px;">
                     <div id="uiQrTitle" class="text-sm font-bold text-white">Scan QR to Download &amp; Share</div>
                     <p id="uiQrDesc" class="text-xs text-slate-300 leading-snug">
                       Scan with your phone camera to open your personalized Project Bharati social media badge.
@@ -1212,7 +1393,7 @@
               </div>
 
               <!-- Finish & Next Visitor Button -->
-              <div class="pt-3 border-t">
+              <div class="pt-3 border-t mt-3">
                 <button type="button" id="uiFinishNextBtn" onclick="resetKioskImmediate()" class="w-full btn-success py-3 px-4 rounded-xl text-sm font-extrabold">
                   Finish &amp; Next Visitor →
                 </button>
@@ -1228,7 +1409,7 @@
       ================================================================== -->
       <!-- Admin PIN Unlock Modal -->
       <div id="adminPinModal" class="hidden stage-modal">
-        <div class="surface-card rounded-2xl p-5 space-y-4 text-center" style="width:320px;">
+        <div class="surface-card rounded-2xl p-5 space-y-4 text-center" style="width:100%;max-width:320px;">
           <div class="font-mono-tech text-[10px] uppercase tracking-widest accent-text">OPERATOR ACCESS</div>
           <h3 class="text-lg font-bold text-white">Enter 4-Digit Admin PIN</h3>
           <input id="unlockPinInput" type="password" maxlength="4" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyAdminPin();}" class="kiosk-input text-center font-mono-tech text-lg tracking-widest" placeholder="••••" />
@@ -1242,7 +1423,7 @@
 
       <!-- Custom Confirmation Dialog Modal (Offline & Sandbox-Safe Replacement for confirm()) -->
       <div id="customConfirmModal" class="hidden stage-modal">
-        <div class="surface-card rounded-2xl p-5 space-y-4" style="width:380px;">
+        <div class="surface-card rounded-2xl p-5 space-y-4" style="width:100%;max-width:380px;">
           <div class="font-mono-tech text-[10px] uppercase tracking-wider text-rose-400">CONFIRM ACTION</div>
           <h3 id="customConfirmTitle" class="text-lg font-bold text-white">Are you sure?</h3>
           <p id="customConfirmMessage" class="text-xs text-slate-300 leading-snug"></p>
@@ -1255,7 +1436,7 @@
 
       <!-- Duplicate Visitor Modal -->
       <div id="duplicateVisitorModal" class="hidden stage-modal">
-        <div class="surface-card rounded-2xl p-5 space-y-4" style="width:420px;">
+        <div class="surface-card rounded-2xl p-5 space-y-4" style="width:100%;max-width:420px;">
           <div class="font-mono-tech text-[10px] uppercase tracking-wider text-amber-300">RETURNING VISITOR DETECTED</div>
           <h3 class="text-lg font-bold text-white">Welcome Back, <span id="dupVisitorName"></span></h3>
           <p class="text-xs text-slate-300 leading-snug">
@@ -1270,7 +1451,7 @@
 
       <!-- Mobile Scan Preview Modal -->
       <div id="mobilePreviewModal" class="hidden stage-modal">
-        <div class="surface-card rounded-2xl p-4 space-y-3" style="width:360px;border:3px solid #334155;">
+        <div class="surface-card rounded-2xl p-4 space-y-3" style="width:100%;max-width:360px;border:3px solid #334155;">
           <div class="flex items-center justify-between">
             <span class="font-mono-tech text-[10px] accent-text uppercase">SMARTPHONE SCAN VIEW</span>
             <button type="button" onclick="closeMobilePreviewModal()" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-bold">Close</button>
@@ -1722,7 +1903,7 @@
       te: {
         headerTitle: 'రిప్ కరెంట్ అవగాహన ప్రయోగశాల',
         steps: ['1. నమోదు', '2. రిప్ గుర్తించు', '3. రక్షణ', '4. క్విజ్', '5. బ్యాడ్జ్'],
-        reset: 'రీसेट', resetConfirm: 'రీసెట్?',
+        reset: 'రీసెట్', resetConfirm: 'రీసెట్?',
         heroTitle: 'దాగి ఉన్న రిప్ కరెంట్‌ను గుర్తించండి',
         heroSubtitle: 'శాటిలైట్ తీర విశ్లేషణ మరియు రిప్ కరెంట్ భౌతికశాస్త్రాన్ని అనుభవించి మీ డిజిటల్ భద్రతా బ్యాడ్జ్ పొందండి.',
         feat1: 'శాటిలైట్ రిప్ ల్యాబ్', feat2: 'ఈతగాడి భౌతికశాస్త్రం', feat3: 'QR భద్రతా బ్యాడ్జ్',
@@ -2727,15 +2908,36 @@
     ];
 
     /* -------------------------------------------------------------------
-       4. RESPONSIVE 16:9 VIEWPORT SCALING
+       4. ADAPTIVE VIEWPORT MODE (MOBILE/PORTRAIT REFLOW VS. 16:9 STAGE)
     -------------------------------------------------------------------- */
+    function isCompactOrMobileViewport() {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      return vw < 900 || (vh > vw && vw < 1024);
+    }
+
     function updateKioskViewportScale() {
       const stage = document.getElementById('kioskStage16x9');
       if (!stage) return;
-      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
-      const scale = Math.min(vw / 1280, vh / 720);
-      stage.style.transform = `scale(${scale > 0 ? scale : 1})`;
+
+      if (document.body.classList.contains('badge-landing-mode')) {
+        document.documentElement.classList.remove('mobile-adaptive-mode');
+        document.body.classList.remove('mobile-adaptive-mode');
+        return;
+      }
+
+      const compact = isCompactOrMobileViewport();
+      document.documentElement.classList.toggle('mobile-adaptive-mode', compact);
+      document.body.classList.toggle('mobile-adaptive-mode', compact);
+
+      if (compact) {
+        stage.style.transform = 'none';
+      } else {
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+        const scale = Math.min(vw / 1280, vh / 720);
+        stage.style.transform = `scale(${scale > 0 ? scale : 1})`;
+      }
     }
 
     /* -------------------------------------------------------------------
@@ -3092,7 +3294,6 @@
             finishOne();
           };
           img.onload = async () => {
-            // Compress uploads to max width 1024px at JPEG quality 0.72
             const maxW = 1024;
             const scale = img.width > maxW ? maxW / img.width : 1;
             const off = document.createElement('canvas');
@@ -3198,7 +3399,6 @@
       const pinVal = document.getElementById('adminPinInput').value.trim();
       if (/^\d{4}$/.test(pinVal)) adminConfig.pin = pinVal;
 
-      // Strip heavy base64 imgData when persisting metadata to localStorage (images live in IndexedDB)
       const lightweightScenes = {};
       RIP_CATEGORIES.forEach(cat => {
         lightweightScenes[cat.id] = (scenesByCategory[cat.id] || []).map(sc => ({
@@ -3265,19 +3465,17 @@
       const parent = adminCalibCanvas.parentElement;
       if (!parent || parent.clientWidth <= 0) return;
       adminCalibCanvas.width = Math.floor(parent.clientWidth);
-      adminCalibCanvas.height = Math.floor(parent.clientHeight);
+      adminCalibCanvas.height = Math.max(220, Math.floor(parent.clientHeight));
       const w = adminCalibCanvas.width;
       const h = adminCalibCanvas.height;
       const sc = getCurrentAdminScene();
 
       const imgRect = drawSceneBackground(adminCalibCtx, w, h, appState.admin.category, sc, 0);
 
-      // Draw Safe Flag Pair relative to image rect
       if (sc.safe) {
         drawRedYellowFlags(adminCalibCtx, imgRect.x + sc.safe.x * imgRect.w, imgRect.y + sc.safe.y * imgRect.h, 0.9);
       }
 
-      // Draw Rip Markers relative to image rect
       sc.rips.forEach((rip, idx) => {
         const cx = imgRect.x + rip.x * imgRect.w;
         const cy = imgRect.y + rip.y * imgRect.h;
@@ -3383,7 +3581,6 @@
       document.getElementById('visitorLangSelect').value = appState.language;
       populateLanguageSelectors();
 
-      // Header & Steps
       document.getElementById('uiHeaderTitle').textContent = t('headerTitle');
       const steps = t('steps');
       for (let i = 1; i <= 5; i++) {
@@ -3391,7 +3588,6 @@
       }
       document.getElementById('uiResetBtn').textContent = appState.resetConfirmPending ? t('resetConfirm') : t('reset');
 
-      // Stage 1
       document.getElementById('uiHeroTitle').textContent = t('heroTitle');
       document.getElementById('uiHeroSubtitle').textContent = t('heroSubtitle');
       document.getElementById('uiFeature1').textContent = t('feat1');
@@ -3412,7 +3608,6 @@
       document.getElementById('uiStartBtn').textContent = t('startBtn');
       document.getElementById('uiQuickLangLabel').textContent = t('quickLang');
 
-      // Stage 2
       document.getElementById('satTapInstruction').textContent = t('satTapPrompt');
       document.getElementById('satSafeBeachBtn').textContent = t('safeBeachBtn');
       document.getElementById('satToggleOverlayBtn').textContent = appState.satOverlayVisible ? t('overlayHide') : t('overlayShow');
@@ -3425,7 +3620,6 @@
       renderSatCategoryTabs();
       updateSatPageMetadata();
 
-      // Stage 3
       document.getElementById('uiStep3Tag').textContent = t('step3Tag');
       document.getElementById('uiSimHeading').textContent = t('simHeading');
       document.getElementById('uiLblSpeed').textContent = t('lblSpeed');
@@ -3452,7 +3646,6 @@
       document.getElementById('uiStep3BackBtn').textContent = t('back');
       document.getElementById('uiStep3NextBtn').textContent = t('nextQuiz');
 
-      // Stage 4
       document.getElementById('uiQuizTitle').textContent = t('quizTitle');
       document.getElementById('quizPrevBtn').textContent = t('prevQ');
       document.getElementById('uiReviewTag').textContent = t('reviewTag');
@@ -3465,7 +3658,6 @@
         else renderCurrentQuizQuestion();
       }
 
-      // Stage 5
       document.getElementById('uiBadgeTag').textContent = t('badgeTag');
       document.getElementById('uiScoreLbl').textContent = t('scoreLbl');
       document.getElementById('uiTierLbl').textContent = t('tierLbl');
@@ -3504,16 +3696,26 @@
         else if (i < stageNum) navBtn.classList.add('completed');
       }
 
+      if (isCompactOrMobileViewport()) {
+        window.scrollTo(0, 0);
+      }
+
       if (stageNum === 2) {
-        resizeSatelliteCanvas();
-        loadSatPage(appState.satPageIndex);
+        requestAnimationFrame(() => {
+          resizeSatelliteCanvas();
+          loadSatPage(appState.satPageIndex);
+        });
       } else if (stageNum === 3) {
-        resizeSimulatorCanvas();
-        setSwimmerMode(appState.simulator.mode, false);
+        requestAnimationFrame(() => {
+          resizeSimulatorCanvas();
+          setSwimmerMode(appState.simulator.mode, false);
+        });
       } else if (stageNum === 4) {
         if (appState.quiz.questions.length === 0) initRandomizedQuiz();
-        if (appState.quiz.reviewMode) renderQuizReviewScreen();
-        else renderCurrentQuizQuestion();
+        requestAnimationFrame(() => {
+          if (appState.quiz.reviewMode) renderQuizReviewScreen();
+          else renderCurrentQuizQuestion();
+        });
       }
     }
 
@@ -3589,8 +3791,8 @@
     function resizeSatelliteCanvas() {
       const parent = satCanvas.parentElement;
       if (!parent) return;
-      satCanvas.width = Math.max(320, Math.floor(parent.clientWidth));
-      satCanvas.height = Math.max(240, Math.floor(parent.clientHeight));
+      satCanvas.width = Math.max(300, Math.floor(parent.clientWidth));
+      satCanvas.height = Math.max(230, Math.floor(parent.clientHeight));
     }
 
     function renderSatCategoryTabs() {
@@ -3679,7 +3881,6 @@
       appState.satOverlayVisible = true;
       document.getElementById('satToggleOverlayBtn').textContent = t('overlayHide');
 
-      // Pixel-space circular hit-test (fixes elliptical distortion)
       let hit = false;
       scene.rips.forEach(rip => {
         const dxPx = (nx - rip.x) * imgRect.w;
@@ -3697,7 +3898,6 @@
       box.classList.remove('hidden');
 
       if (scene.rips.length === 0) {
-        // Tapping water on a safe beach shows informational message, not "Correct"
         pill.textContent = t('safeTapInfo');
         pill.style.background = 'rgba(217, 119, 6, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('safeTapInfo');
@@ -3768,13 +3968,21 @@
 
     function drawSatelliteStage(timeMs) {
       if (appState.currentStage !== 2) return;
+      const parent = satCanvas.parentElement;
+      if (parent && parent.clientWidth > 0) {
+        const pw = Math.floor(parent.clientWidth);
+        const ph = Math.max(230, Math.floor(parent.clientHeight));
+        if (satCanvas.width !== pw || satCanvas.height !== ph) {
+          satCanvas.width = pw;
+          satCanvas.height = ph;
+        }
+      }
       const w = satCanvas.width;
       const h = satCanvas.height;
       const { cat, scene } = getActiveSatScene();
 
       const imgRect = drawSceneBackground(satCtx, w, h, cat.id, scene, timeMs);
 
-      // Draw user tap pin relative to letterboxed image rectangle
       if (appState.satUserTap) {
         const tx = imgRect.x + appState.satUserTap.x * imgRect.w;
         const ty = imgRect.y + appState.satUserTap.y * imgRect.h;
@@ -3789,10 +3997,9 @@
         satCtx.restore();
       }
 
-      // Draw calibrated overlay when revealed
       if (appState.satOverlayVisible) {
         if (scene.safe) {
-          drawRedYellowFlags(satCtx, imgRect.x + scene.safe.x * imgRect.w, imgRect.y + scene.safe.y * imgRect.h, 1.0);
+          drawRedYellowFlags(satCtx, imgRect.x + scSafeX(scene) * imgRect.w, imgRect.y + scSafeY(scene) * imgRect.h, 1.0);
         }
         scene.rips.forEach((rip, i) => {
           const cx = imgRect.x + rip.x * imgRect.w;
@@ -3830,6 +4037,9 @@
       }
     }
 
+    function scSafeX(scene) { return (scene && scene.safe) ? scene.safe.x : 0.25; }
+    function scSafeY(scene) { return (scene && scene.safe) ? scene.safe.y : 0.62; }
+
     /* -------------------------------------------------------------------
        12. SHARED COASTAL SCENE RENDERER (LETTERBOX "CONTAIN" OR PROCEDURAL)
     -------------------------------------------------------------------- */
@@ -3850,7 +4060,6 @@
         }
       }
 
-      // High-detail procedural coastal scene fallback
       const oceanGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
       oceanGrad.addColorStop(0, '#041b36');
       oceanGrad.addColorStop(0.55, '#0a3d66');
@@ -3968,8 +4177,8 @@
     function resizeSimulatorCanvas() {
       const parent = simCanvas.parentElement;
       if (!parent) return;
-      simCanvas.width = Math.max(320, Math.floor(parent.clientWidth));
-      simCanvas.height = Math.max(260, Math.floor(parent.clientHeight));
+      simCanvas.width = Math.max(300, Math.floor(parent.clientWidth));
+      simCanvas.height = Math.max(240, Math.floor(parent.clientHeight));
       if (appState.simulator.particles.length === 0) initFlowParticles();
     }
 
@@ -4100,6 +4309,15 @@
 
     function stepAndDrawSimulator(timeMs) {
       if (appState.currentStage !== 3) return;
+      const parent = simCanvas.parentElement;
+      if (parent && parent.clientWidth > 0) {
+        const pw = Math.floor(parent.clientWidth);
+        const ph = Math.max(240, Math.floor(parent.clientHeight));
+        if (simCanvas.width !== pw || simCanvas.height !== ph) {
+          simCanvas.width = pw;
+          simCanvas.height = ph;
+        }
+      }
       const w = simCanvas.width;
       const h = simCanvas.height;
       const sim = appState.simulator;
@@ -4350,7 +4568,6 @@
       const langPack = q.i18n && q.i18n[appState.language];
       const basePrompt = (langPack && langPack.prompt) ? langPack.prompt : q.prompt;
       const baseOptions = (langPack && langPack.options) ? langPack.options : q.options;
-      // Map shuffled index array [0..3] back to localized options so answer selection stays consistent across language switches
       const mappedOptions = q.optionOrder.map(origIdx => baseOptions[origIdx]);
       return { prompt: basePrompt, options: mappedOptions };
     }
@@ -4370,7 +4587,6 @@
       const flagPool = QUIZ_BANK.filter(q => q.part === 'flag');
       const rawSelected = [...pickFrom(ripPool, 3), ...pickFrom(flagPool, 2)];
 
-      // Shuffle each question's options via Fisher-Yates and remap the correct index
       const prepared = rawSelected.map(q => {
         const indices = fisherYatesShuffle([0, 1, 2, 3]);
         const remappedCorrect = indices.indexOf(q.correct);
@@ -4505,7 +4721,7 @@
       if (!c) return;
       const parent = c.parentElement;
       c.width = Math.max(240, Math.floor(parent.clientWidth));
-      c.height = Math.max(180, Math.floor(parent.clientHeight));
+      c.height = Math.max(170, Math.floor(parent.clientHeight));
       const ctx = c.getContext('2d');
       const w = c.width;
       const h = c.height;
@@ -4620,7 +4836,6 @@
         return a;
       }
 
-      // RS Block table for Error Correction Level L (Versions 1..14)
       const RS_BLOCK_L = [
         [1, 26, 19],
         [1, 44, 34],
@@ -4755,7 +4970,6 @@
         setupPositionProbePattern(moduleCount - 7, 0);
         setupPositionProbePattern(0, moduleCount - 7);
 
-        // Alignment patterns
         const pos = PATTERN_POSITION_TABLE[typeNumber - 1];
         for (let i = 0; i < pos.length; i++) {
           for (let j = 0; j < pos.length; j++) {
@@ -4770,7 +4984,6 @@
           }
         }
 
-        // Timing patterns
         for (let r = 8; r < moduleCount - 8; r++) {
           if (modules[r][6] === null) modules[r][6] = (r % 2 === 0);
         }
@@ -4778,7 +4991,6 @@
           if (modules[6][c] === null) modules[6][c] = (c % 2 === 0);
         }
 
-        // Format info (ECC L = 01)
         const formatBits = getBCHTypeInfo((1 << 3) | maskPattern);
         for (let i = 0; i < 15; i++) {
           const mod = ((formatBits >> i) & 1) === 1;
@@ -4792,7 +5004,6 @@
         }
         modules[moduleCount - 8][8] = true;
 
-        // Version info for version >= 7
         if (typeNumber >= 7) {
           const vBits = getBCHTypeNumber(typeNumber);
           for (let i = 0; i < 18; i++) {
@@ -4802,7 +5013,6 @@
           }
         }
 
-        // Map data bits
         let inc = -1;
         let row = moduleCount - 1;
         let bitIndex = 7;
@@ -4889,7 +5099,7 @@
         const clippedBytes = bytes.slice(0, maxBytes);
 
         const buffer = new BitBuffer();
-        buffer.put(4, 4); // Byte mode (0100)
+        buffer.put(4, 4);
         buffer.put(clippedBytes.length, lenBits);
         for (let i = 0; i < clippedBytes.length; i++) buffer.put(clippedBytes[i], 8);
 
@@ -5058,7 +5268,6 @@
         return `${base}${sep}${params.toString()}`;
       }
 
-      // Offline / Preview fallback: plain-text certificate summary so QR scans cleanly instead of opening a blank sandbox URL
       return `SAC/ISRO Project Bharati\nName: ${name}\nScore: ${score}/50 (${tier.title})\nCert ID: ${certId}\nRule: Spot the Gap • Stay Calm • Float or Swim Parallel`;
     }
 
@@ -5171,7 +5380,6 @@
         certId: appState.quiz.certId
       });
 
-      // Render real scannable QR code (6px/module, 4-module quiet zone)
       drawOfflineQRCode(document.getElementById('badgeQrCanvas'), getBadgeShareUrl());
     }
 
@@ -5201,6 +5409,8 @@
       openedResponsiveFromKioskPreview = !!fromKioskPreview;
 
       applyTheme(adminConfig.theme || 'ocean');
+      document.documentElement.classList.remove('mobile-adaptive-mode');
+      document.body.classList.remove('mobile-adaptive-mode');
       document.documentElement.classList.add('badge-landing-mode');
       document.body.classList.add('badge-landing-mode');
       const pageEl = document.getElementById('responsiveBadgePage');
@@ -5332,9 +5542,9 @@
         window.history.replaceState({}, document.title, window.location.pathname);
       }
       adminConfig.approved = true;
+      updateKioskViewportScale();
       showPublicKiosk();
       resetKioskImmediate();
-      updateKioskViewportScale();
     }
 
     function drawOfflineQRCode(canvas, text) {
@@ -5535,8 +5745,8 @@
       if (appState.currentStage !== 1 || !adminConfig.approved) return;
       const parent = attractCanvas.parentElement;
       if (!parent) return;
-      const pw = Math.max(300, Math.floor(parent.clientWidth));
-      const ph = Math.max(260, Math.floor(parent.clientHeight));
+      const pw = Math.max(280, Math.floor(parent.clientWidth));
+      const ph = Math.max(240, Math.floor(parent.clientHeight));
       if (attractCanvas.width !== pw || attractCanvas.height !== ph) {
         attractCanvas.width = pw;
         attractCanvas.height = ph;
@@ -5592,7 +5802,9 @@
       preloadSceneImages();
       startIdleMonitor();
       if (!checkDirectBadgeUrlLaunch()) {
-        if (adminConfig.approved) {
+        // On a smartphone/tablet opening the hosted website directly, launch right into the public awareness campaign
+        if (adminConfig.approved || isCompactOrMobileViewport()) {
+          adminConfig.approved = true;
           showPublicKiosk();
         } else {
           openAdminPortal();
@@ -5619,3 +5831,9 @@
   </script>
 </body>
 </html>
+```
+
+### What Was Updated for Mobile & Multi-Device Responsiveness:
+1. **Automatic Mobile & Portrait Layout Reflow (`mobile-adaptive-mode`):** When opened on a smartphone or narrow portrait viewport (`< 900px` wide or portrait orientation), the app automatically unlocks vertical scrolling and stacks all multi-column panels into clean, full-width, touch-friendly cards instead of shrinking the `1280×720` landscape stage.
+2. **Direct Public Launch on Mobile Devices:** When a visitor opens your hosted GitHub Pages link directly on their phone, it launches straight into the public **Visitor Check-In & Rip Current Awareness Campaign** (while desktop/exhibition TVs still open the Admin Setup on first run until approved).
+3. **Dynamic Canvas Resizing:** All interactive canvases (`attractOceanCanvas`, `satelliteCanvas`, `simulatorCanvas`, `quizVisualCanvas`, `badgePreviewCanvas`, and `adminCalibrateCanvas`) automatically adapt their dimensions to fit mobile portrait screens as well as widescreen displays.
