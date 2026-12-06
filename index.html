@@ -204,15 +204,35 @@
       overflow: visible !important;
       gap: 14px !important;
     }
+    body.mobile-adaptive-mode header > div:last-child {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    body.mobile-adaptive-mode #stage1RegGrid {
+      display: flex !important;
+      flex-direction: column !important;
+      height: auto !important;
+      overflow: visible !important;
+      gap: 14px !important;
+    }
+    body.mobile-adaptive-mode #stage1RegGrid.hidden,
+    body.mobile-adaptive-mode #behavioralSurveyView.hidden,
     body.mobile-adaptive-mode #quizQuestionView.hidden,
-    body.mobile-adaptive-mode #quizReviewView.hidden {
+    body.mobile-adaptive-mode #quizReviewView.hidden,
+    body.mobile-adaptive-mode #quizResultsRevealView.hidden {
       display: none !important;
     }
-    body.mobile-adaptive-mode #quizReviewView {
+    body.mobile-adaptive-mode #behavioralSurveyView,
+    body.mobile-adaptive-mode #quizReviewView,
+    body.mobile-adaptive-mode #quizResultsRevealView {
       height: auto !important;
       overflow: visible !important;
     }
-    body.mobile-adaptive-mode #stage-1 > div:first-child {
+    body.mobile-adaptive-mode #behavioralSurveyView > div {
+      min-height: 0 !important;
+      padding: 16px !important;
+    }
+    body.mobile-adaptive-mode #stage1RegGrid > div:first-child {
       min-height: 250px;
     }
     body.mobile-adaptive-mode #stage-2 > div:first-child {
@@ -562,8 +582,8 @@
     }
 
     /* Auto-allow vertical scroll inside stage columns when Large / XL font is active */
-    body[data-font-scale="lg"] #stage-1 > div,
-    body[data-font-scale="xl"] #stage-1 > div,
+    body[data-font-scale="lg"] #stage1RegGrid > div,
+    body[data-font-scale="xl"] #stage1RegGrid > div,
     body[data-font-scale="lg"] #stage-2 > div,
     body[data-font-scale="xl"] #stage-2 > div,
     body[data-font-scale="lg"] #stage-3 > div,
@@ -1588,25 +1608,29 @@
             2. Paste the script below, click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>), and paste the Web App URL into the Admin <strong>Google Sheet Webhook URL</strong> box before exporting <code>index.html</code> for GitHub.
           </p>
           <textarea id="appsScriptCodeBox" readonly="" rows="10" class="kiosk-input font-mono-tech text-[11px]" style="resize:none;">function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName("Research_Responses") || ss.insertSheet("Research_Responses");
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   var d = JSON.parse(e.postData.contents);
   var s = d.survey || {};
   var joinArr = function(v) { return Array.isArray(v) ? v.join("; ") : (v || ""); };
+  var headers = [
+    "CertID","Name","Age","Qualification","Place","Country",
+    "QuizScore","Tier","Timestamp",
+    "InitialSurveyScore","OverallScore",
+    "RipSpottingResults","Q1_Response","Q2_Response","Q3_Response","Q4_Response","Q5_Response",
+    "Consent","RefusalReason","Gender","CanSwim","SwumSea","SwimDistance",
+    "VisitedBeach","BeachFreq","VisitTime","VisitPurpose","Companion","Lifeguards",
+    "PriorRipHeard","RipSource","SeenRipSigns","SafeDayTime","SafeMoonPhase",
+    "SafeSeason","DrowningCause","SafetyMeasures"
+  ];
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "CertID","Name","Age","Qualification","Place","Country",
-      "QuizScore","InitialSurveyScore","OverallScore","Tier","Timestamp",
-      "RipSpottingResults","Q1_Response","Q2_Response","Q3_Response","Q4_Response","Q5_Response",
-      "Consent","RefusalReason","Gender","CanSwim","SwumSea","SwimDistance",
-      "VisitedBeach","BeachFreq","VisitTime","VisitPurpose","Companion","Lifeguards",
-      "PriorRipHeard","RipSource","SeenRipSigns","SafeDayTime","SafeMoonPhase",
-      "SafeSeason","DrowningCause","SafetyMeasures"
-    ]);
+    sheet.appendRow(headers);
+  } else if (sheet.getLastColumn() < headers.length) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   }
   sheet.appendRow([
     d.certId, d.name, d.age, d.qualification, d.place, d.country,
-    d.score, d.initialScore || 0, d.overallScore || d.score, d.tier, d.timestamp,
+    d.score, d.tier, d.timestamp,
+    d.initialScore || 0, d.overallScore || d.score,
     d.satResults || "", d.q1 || "", d.q2 || "", d.q3 || "", d.q4 || "", d.q5 || "",
     d.consent || s.consent || "", d.refusalReason || s.refusalReason || "",
     d.gender || s.gender || "", d.canSwim || s.canSwim || "",
