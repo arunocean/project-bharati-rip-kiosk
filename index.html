@@ -1587,13 +1587,38 @@
             1. Open <strong>sheets.google.com</strong> → create a new Sheet → click <strong>Extensions → Apps Script</strong>.<br>
             2. Paste the script below, click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>), and paste the Web App URL into the Admin <strong>Google Sheet Webhook URL</strong> box before exporting <code>index.html</code> for GitHub.
           </p>
-          <textarea id="appsScriptCodeBox" readonly="" rows="8" class="kiosk-input font-mono-tech text-[11px]" style="resize:none;">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+          <textarea id="appsScriptCodeBox" readonly="" rows="10" class="kiosk-input font-mono-tech text-[11px]" style="resize:none;">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Research_Responses") || ss.insertSheet("Research_Responses");
   var d = JSON.parse(e.postData.contents);
+  var s = d.survey || {};
+  var joinArr = function(v) { return Array.isArray(v) ? v.join("; ") : (v || ""); };
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["CertID","Name","Age","Qualification","Place","Country","Score","Tier","Timestamp"]);
+    sheet.appendRow([
+      "CertID","Name","Age","Qualification","Place","Country",
+      "QuizScore","InitialSurveyScore","OverallScore","Tier","Timestamp",
+      "RipSpottingResults","Q1_Response","Q2_Response","Q3_Response","Q4_Response","Q5_Response",
+      "Consent","RefusalReason","Gender","CanSwim","SwumSea","SwimDistance",
+      "VisitedBeach","BeachFreq","VisitTime","VisitPurpose","Companion","Lifeguards",
+      "PriorRipHeard","RipSource","SeenRipSigns","SafeDayTime","SafeMoonPhase",
+      "SafeSeason","DrowningCause","SafetyMeasures"
+    ]);
   }
-  sheet.appendRow([d.certId, d.name, d.age, d.qualification, d.place, d.country, d.score, d.tier, d.timestamp]);
+  sheet.appendRow([
+    d.certId, d.name, d.age, d.qualification, d.place, d.country,
+    d.score, d.initialScore || 0, d.overallScore || d.score, d.tier, d.timestamp,
+    d.satResults || "", d.q1 || "", d.q2 || "", d.q3 || "", d.q4 || "", d.q5 || "",
+    d.consent || s.consent || "", d.refusalReason || s.refusalReason || "",
+    d.gender || s.gender || "", d.canSwim || s.canSwim || "",
+    d.swumSea || s.swumSea || "", d.swimDistance || s.swimDistance || "",
+    d.visitedBeach || s.visitedBeach || "", d.beachFreq || s.beachFreq || "",
+    d.visitTime || s.visitTime || "", d.visitPurpose || s.visitPurpose || "",
+    d.companion || s.companion || "", d.lifeguards || s.lifeguards || "",
+    d.priorRipHeard || s.priorRipHeard || "", d.ripSource || joinArr(s.ripSource),
+    d.seenRipSigns || s.seenRipSigns || "", d.safeDayTime || joinArr(s.safeDayTime),
+    d.safeMoonPhase || joinArr(s.safeMoonPhase), d.safeSeason || joinArr(s.safeSeason),
+    d.drowningCause || joinArr(s.drowningCause), d.safetyMeasures || joinArr(s.safetyMeasures)
+  ]);
   return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
 }</textarea>
           <div class="grid grid-cols-2 gap-2">
@@ -2713,6 +2738,7 @@
       resetConfirmPending: false,
       resetConfirmTimer: null,
       satAutoAdvanceTimer: null,
+      satResults: {},
       satPageIndex: 0,
       satImgIndex: 0,
       satOverlayVisible: false,
@@ -4172,6 +4198,7 @@
       }
 
       clearTimeout(appState.satAutoAdvanceTimer);
+      appState.satResults = {};
       appState.currentStage = stageNum;
       appState.idleSeconds = (stageNum === 5) ? 120 : 45;
       updateIdleTimerDisplay();
@@ -4736,19 +4763,23 @@
       pill.classList.remove('hidden');
       box.classList.remove('hidden');
 
+      const activeCatId = RIP_CATEGORIES[appState.satPageIndex].id;
       if (scene.rips.length === 0) {
+        appState.satResults[activeCatId] = 'TappedRipOnSafe';
         pill.textContent = t('safeTapInfo');
         pill.style.background = 'rgba(217, 119, 6, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('safeTapInfo');
         head.className = 'text-xs font-bold text-amber-300';
         sub.textContent = 'Notice the uninterrupted white breaking waves across the entire surf zone. Use "Safe Beach (No Rip)" when no rip exists.';
       } else if (hit) {
+        appState.satResults[activeCatId] = 'Correct';
         pill.textContent = t('hitTitle');
         pill.style.background = 'rgba(5, 150, 105, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('hitTitle');
         head.className = 'text-xs font-bold text-emerald-400';
         sub.textContent = `Calibrated seaward rip vectors (${scene.rips.length} zone${scene.rips.length > 1 ? 's' : ''}) and safe patrol flags are now overlaid.`;
       } else {
+        appState.satResults[activeCatId] = 'Missed';
         pill.textContent = t('missTitle');
         pill.style.background = 'rgba(225, 29, 72, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('missTitle');
@@ -4772,13 +4803,16 @@
       pill.classList.remove('hidden');
       box.classList.remove('hidden');
 
+      const safeCatId = RIP_CATEGORIES[appState.satPageIndex].id;
       if (scene.rips.length === 0) {
+        appState.satResults[safeCatId] = 'SafeCorrect';
         pill.textContent = t('safeCorrect');
         pill.style.background = 'rgba(5, 150, 105, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('safeCorrect');
         head.className = 'text-xs font-bold text-emerald-400';
         sub.textContent = 'Uniform whitewater breaking waves indicate a safe surf zone without rip channels.';
       } else {
+        appState.satResults[safeCatId] = 'SafeWrong';
         pill.textContent = t('safeWrong');
         pill.style.background = 'rgba(225, 29, 72, 0.92)'; pill.style.color = '#fff';
         head.textContent = t('safeWrong');
@@ -6222,6 +6256,16 @@
       appState.quiz.certId = certId;
 
       const tier = getTierConfig(score);
+      const s = appState.survey || {};
+      const joinArr = (v) => Array.isArray(v) ? v.join('; ') : (v || '');
+      const quizDetails = appState.quiz.questions.map((q, i) => {
+        const chosenIdx = appState.quiz.answers[i];
+        const chosenTxt = (chosenIdx !== null && chosenIdx !== undefined && q.options[chosenIdx]) ? q.options[chosenIdx] : 'None';
+        const ok = chosenIdx === q.correct;
+        return `[${q.id}] ${ok ? 'CORRECT' : 'WRONG'}: ${chosenTxt}`;
+      });
+      const satSummary = RIP_CATEGORIES.map(c => `${c.id}:${appState.satResults[c.id] || 'Skipped'}`).join(' | ');
+
       const newRecord = {
         certId,
         name: appState.visitor.name || 'Visitor',
@@ -6236,7 +6280,33 @@
         tier: tier.title,
         timestamp: new Date().toISOString(),
         cloudSynced: false,
-        survey: { ...appState.survey }
+        satResults: satSummary,
+        q1: quizDetails[0] || '',
+        q2: quizDetails[1] || '',
+        q3: quizDetails[2] || '',
+        q4: quizDetails[3] || '',
+        q5: quizDetails[4] || '',
+        consent: s.consent || '',
+        refusalReason: s.refusalReason || '',
+        gender: s.gender || '',
+        canSwim: s.canSwim || '',
+        swumSea: s.swumSea || '',
+        swimDistance: s.swimDistance || '',
+        visitedBeach: s.visitedBeach || '',
+        beachFreq: s.beachFreq || '',
+        visitTime: s.visitTime || '',
+        visitPurpose: s.visitPurpose || '',
+        companion: s.companion || '',
+        lifeguards: s.lifeguards || '',
+        priorRipHeard: s.priorRipHeard || '',
+        ripSource: joinArr(s.ripSource),
+        seenRipSigns: s.seenRipSigns || '',
+        safeDayTime: joinArr(s.safeDayTime),
+        safeMoonPhase: joinArr(s.safeMoonPhase),
+        safeSeason: joinArr(s.safeSeason),
+        drowningCause: joinArr(s.drowningCause),
+        safetyMeasures: joinArr(s.safetyMeasures),
+        survey: { ...s }
       };
 
       freshVisitors.push(newRecord);
@@ -6710,9 +6780,9 @@
     function exportVisitorsCSV() {
       visitorsDB = loadVisitors();
       refreshVisitorStatsUI();
-      const headers = ['CertID', 'Name', 'Age', 'Qualification', 'Place', 'Country', 'QuizScore', 'InitialSurveyScore', 'OverallScore', 'Tier', 'Timestamp', 'CloudSynced', 'Consent', 'Gender', 'CanSwim', 'SwumSea', 'SwimDist', 'VisitedBeach', 'BeachFreq', 'VisitTime', 'Purpose', 'Companion', 'Lifeguards', 'PriorRipHeard', 'RipSource', 'SeenSigns', 'SafeDayTime', 'SafeMoon', 'SafeSeason', 'DrowningCause', 'SafetyMeasures'];
+      const headers = ['CertID', 'Name', 'Age', 'Qualification', 'Place', 'Country', 'QuizScore', 'InitialSurveyScore', 'OverallScore', 'Tier', 'Timestamp', 'CloudSynced', 'Consent', 'Gender', 'CanSwim', 'SwumSea', 'SwimDist', 'VisitedBeach', 'BeachFreq', 'VisitTime', 'Purpose', 'Companion', 'Lifeguards', 'PriorRipHeard', 'RipSource', 'SeenSigns', 'SafeDayTime', 'SafeMoon', 'SafeSeason', 'DrowningCause', 'SafetyMeasures', 'RipSpottingResults', 'Q1_Response', 'Q2_Response', 'Q3_Response', 'Q4_Response', 'Q5_Response'];
       const rows = visitorsDB.map(v =>
-        [v.certId, v.name, v.age, v.qualification, v.place, v.country, v.score, v.initialScore||0, v.overallScore||v.score, v.tier, v.timestamp, v.cloudSynced ? 'Yes' : 'LocalOnly', (v.survey||{}).consent||'', (v.survey||{}).gender||'', (v.survey||{}).canSwim||'', (v.survey||{}).swumSea||'', (v.survey||{}).swimDistance||'', (v.survey||{}).visitedBeach||'', (v.survey||{}).beachFreq||'', (v.survey||{}).visitTime||'', (v.survey||{}).visitPurpose||'', (v.survey||{}).companion||'', (v.survey||{}).lifeguards||'', (v.survey||{}).priorRipHeard||'', Array.isArray((v.survey||{}).ripSource)?v.survey.ripSource.join('; '):'', (v.survey||{}).seenRipSigns||'', Array.isArray((v.survey||{}).safeDayTime)?v.survey.safeDayTime.join('; '):'', Array.isArray((v.survey||{}).safeMoonPhase)?v.survey.safeMoonPhase.join('; '):'', Array.isArray((v.survey||{}).safeSeason)?v.survey.safeSeason.join('; '):'', Array.isArray((v.survey||{}).drowningCause)?v.survey.drowningCause.join('; '):'', Array.isArray((v.survey||{}).safetyMeasures)?v.survey.safetyMeasures.join('; '):'']
+        [v.certId, v.name, v.age, v.qualification, v.place, v.country, v.score, v.initialScore||0, v.overallScore||v.score, v.tier, v.timestamp, v.cloudSynced ? 'Yes' : 'LocalOnly', (v.survey||{}).consent||'', (v.survey||{}).gender||'', (v.survey||{}).canSwim||'', (v.survey||{}).swumSea||'', (v.survey||{}).swimDistance||'', (v.survey||{}).visitedBeach||'', (v.survey||{}).beachFreq||'', (v.survey||{}).visitTime||'', (v.survey||{}).visitPurpose||'', (v.survey||{}).companion||'', (v.survey||{}).lifeguards||'', (v.survey||{}).priorRipHeard||'', Array.isArray((v.survey||{}).ripSource)?v.survey.ripSource.join('; '):'', (v.survey||{}).seenRipSigns||'', Array.isArray((v.survey||{}).safeDayTime)?v.survey.safeDayTime.join('; '):'', Array.isArray((v.survey||{}).safeMoonPhase)?v.survey.safeMoonPhase.join('; '):'', Array.isArray((v.survey||{}).safeSeason)?v.survey.safeSeason.join('; '):'', Array.isArray((v.survey||{}).drowningCause)?v.survey.drowningCause.join('; '):'', Array.isArray((v.survey||{}).safetyMeasures)?v.survey.safetyMeasures.join('; '):'', v.satResults||'', v.q1||'', v.q2||'', v.q3||'', v.q4||'', v.q5||'']
           .map(sanitizeCsvCell).join(',')
       );
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
