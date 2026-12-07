@@ -926,7 +926,7 @@
             </div>
 
             <!-- Category Selector Bar -->
-            <div id="adminCategoryTabs" class="grid grid-cols-6 gap-1.5 mb-2 shrink-0"><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>1. Channel</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>2. Multi-Cell</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] active"><span>3. Boundary</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>4. Flash Rip</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>5. Safe Beach</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>6. Shoreline</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button></div>
+            <div id="adminCategoryTabs" class="grid grid-cols-6 gap-1.5 mb-2 shrink-0"><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] active"><span>1. Channel</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>2. Multi-Cell</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>3. Boundary</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>4. Flash Rip</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>5. Safe Beach</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button><button type="button" class="pill-btn flex items-center justify-between px-2 py-1.5 text-[11px] "><span>6. Shoreline</span><span class="font-mono-tech text-[10px] px-1.5 rounded" style="background:rgba(0,0,0,0.28);">1</span></button></div>
 
             <!-- Image List & Upload Bar -->
             <div class="flex items-center justify-between gap-2 mb-2 shrink-0 flex-wrap">
@@ -959,7 +959,7 @@
                 <div class="flex-1 min-h-0 relative rounded-xl overflow-hidden border" style="background:#081221;">
                   <canvas id="adminCalibrateCanvas" class="w-full h-full cursor-pointer" width="459" height="439"></canvas>
                 </div>
-                <div id="adminCalibCoordInfo" class="font-mono-tech text-[10px] text-slate-400 mt-1 shrink-0">Rips: 1  •  R1:(50%,47%)</div>
+                <div id="adminCalibCoordInfo" class="font-mono-tech text-[10px] text-slate-400 mt-1 shrink-0">Rips: 1  •  R1:(46%,52%)</div>
               </div>
 
               <!-- Rip Zone Parameters -->
@@ -978,14 +978,14 @@
                     <div>
                       <div class="flex justify-between text-[11px] mb-1">
                         <span class="text-slate-400">Radius</span>
-                        <span id="adminRipRadiusVal" class="font-mono-tech accent-text">7%</span>
+                        <span id="adminRipRadiusVal" class="font-mono-tech accent-text">8%</span>
                       </div>
                       <input id="adminRipRadiusSlider" type="range" min="6" max="24" value="11" oninput="updateSelectedAdminRipParam()">
                     </div>
                     <div>
                       <div class="flex justify-between text-[11px] mb-1">
                         <span class="text-slate-400">Angle</span>
-                        <span id="adminRipAngleVal" class="font-mono-tech accent-text">111°</span>
+                        <span id="adminRipAngleVal" class="font-mono-tech accent-text">136°</span>
                       </div>
                       <input id="adminRipAngleSlider" type="range" min="-180" max="180" value="0" oninput="updateSelectedAdminRipParam()">
                     </div>
@@ -1701,7 +1701,7 @@
       </div>
 
       <!-- Toast Message -->
-      <div id="kioskToast" class="hidden">Configuration &amp; uploaded imagery saved.</div>
+      <div id="kioskToast" class="hidden">Exported clean index.html for GitHub Pages!</div>
 
     </div><!-- /#kioskStage16x9 -->
   </div><!-- /.kiosk-viewport-frame -->
@@ -5565,7 +5565,10 @@
         answers: new Array(5).fill(null),
         currentIndex: 0,
         reviewMode: false,
+        locked: false,
         score: 0,
+        initialScore: 0,
+        overallScore: 0,
         certId: ''
       };
     }
@@ -6331,7 +6334,8 @@
       const joinArr = (v) => Array.isArray(v) ? v.join('; ') : (v || '');
       const quizDetails = appState.quiz.questions.map((q, i) => {
         const chosenIdx = appState.quiz.answers[i];
-        const chosenTxt = (chosenIdx !== null && chosenIdx !== undefined && q.options[chosenIdx]) ? q.options[chosenIdx] : 'None';
+        const mappedOpts = (q.optionOrder && q.optionOrder.length) ? q.optionOrder.map(oi => q.options[oi]) : q.options;
+        const chosenTxt = (chosenIdx !== null && chosenIdx !== undefined && mappedOpts[chosenIdx]) ? mappedOpts[chosenIdx] : 'None';
         const ok = chosenIdx === q.correct;
         return `[${q.id}] ${ok ? 'CORRECT' : 'WRONG'}: ${chosenTxt}`;
       });
