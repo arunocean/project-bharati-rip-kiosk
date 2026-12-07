@@ -798,7 +798,7 @@
 </head>
 <body data-theme="coastal" data-font-scale="md">
   <div class="kiosk-viewport-frame">
-    <div id="kioskStage16x9" class="kiosk-stage-16x9" style="transform: scale(1.27639);">
+    <div id="kioskStage16x9" class="kiosk-stage-16x9" style="transform: scale(1.32778);">
 
       <!-- =================================================================
            1. FIRST-TIME ADMIN INITIALIZATION & OPERATOR CONFIGURATION PORTAL
@@ -824,7 +824,7 @@
               Export index.html for GitHub
             </button>
             <button type="button" onclick="exportVisitorsCSV()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-semibold">
-              Export Local CSV (<span id="adminVisitorCount">0</span>)
+              Export Local CSV (<span id="adminVisitorCount">1</span>)
             </button>
             <button type="button" onclick="requestResetDefaultImagery()" class="btn-danger px-3 py-2 rounded-lg text-xs font-semibold">
               Reset Default Imagery
@@ -867,7 +867,7 @@
                     <button type="button" onclick="openGoogleSheetSetupModal()" class="text-[10px] accent-text font-bold underline" style="background:none;">Setup Guide</button>
                   </div>
                   <input id="adminStatsWebhookInput" type="url" class="kiosk-input font-mono-tech text-xs" placeholder="https://script.google.com/macros/s/.../exec">
-                  <div id="adminSyncQueueInfo" class="font-mono-tech text-[10px] text-slate-400 mt-0.5">Local records: 0 • Pending cloud sync: 0</div>
+                  <div id="adminSyncQueueInfo" class="font-mono-tech text-[10px] text-slate-400 mt-0.5">Local records: 1 • Pending cloud sync: 0</div>
                 </div>
 
                 <div>
@@ -1701,7 +1701,7 @@
       </div>
 
       <!-- Toast Message -->
-      <div id="kioskToast" class="hidden">Exported clean index.html for GitHub Pages!</div>
+      <div id="kioskToast" class="hidden">Kiosk configuration approved &amp; active.</div>
 
     </div><!-- /#kioskStage16x9 -->
   </div><!-- /.kiosk-viewport-frame -->
@@ -4269,7 +4269,6 @@
       }
 
       clearTimeout(appState.satAutoAdvanceTimer);
-      appState.satResults = {};
       appState.currentStage = stageNum;
       appState.idleSeconds = (stageNum === 5) ? 120 : 45;
       updateIdleTimerDisplay();
@@ -6896,6 +6895,7 @@
 
     function resetKioskImmediate() {
       clearTimeout(appState.satAutoAdvanceTimer);
+      appState.satResults = {};
       clearTimeout(appState.resetConfirmTimer);
       appState.resetConfirmPending = false;
       const resetBtn = document.getElementById('uiResetBtn');
